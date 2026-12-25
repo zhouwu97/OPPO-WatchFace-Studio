@@ -160,7 +160,7 @@ def start_job(face_id, art, action):
             face = read_face(p); face['build'] = int(face.get('build', 0)) + 1; write_face(p, face)
             if action != 'build': watch.serial()
             named, apk = builder.build(p, art, face['build'], say); job['apk'] = str(named)
-            if action == 'preview': watch.preview(apk, face['package'], say); job['message'] = '已在手表上打开预览'
+            if action == 'preview': seen = watch.preview(apk, face['package'], say); job['message'] = '已在手表上打开预览' if seen else '预览已打开，但被充电画面盖住了。3 分钟内把手表从充电座上拿下来就能看到'
             elif action == 'install': watch.install(apk, face['package'], say); job['message'] = '已安装。在手表上长按表盘，找到“%s”并选中' % face['name']
             else: job['message'] = '安装包已生成'
             job['state'] = 'done'

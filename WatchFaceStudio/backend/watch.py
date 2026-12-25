@@ -59,6 +59,7 @@ def install(apk, package, say):
 
 
 def preview(apk, package, say):
+    """True when the preview can be seen, False when the charging screen lies on top of it."""
     s, existed = install(apk, package, say)
     say('在手表上打开预览')
     _, mark = adb('-s', s, 'shell', 'date', '+%m-%d\\ %H:%M:%S.000')
@@ -70,7 +71,9 @@ def preview(apk, package, say):
         if 'preview failed' in log or 'FATAL EXCEPTION' in log and package in log:
             if not existed: adb('-s', s, 'uninstall', package)
             raise WatchError('预览没能打开' + ('，已从手表移除' if not existed else ''))
-        if 'preview ready' in log: return
+        if 'preview ready' in log:
+            _, windows = adb('-s', s, 'shell', 'dumpsys', 'window')
+            return not re.search(r'mCurrentFocus=.*SysUI\.Charging', windows)
     raise WatchError('没有等到预览打开，请看一下手表屏幕')
 
 

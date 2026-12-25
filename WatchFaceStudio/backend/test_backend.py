@@ -2,7 +2,8 @@
 import io, json, os, pathlib, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
 os.environ['STUDIO_PORT'] = '8798'; TMP = tempfile.TemporaryDirectory(); os.environ['STUDIO_PROJECTS'] = TMP.name
 from PIL import Image
-import lowpower, server
+from unittest import mock
+import lowpower, server, watch
 
 U = 'http://127.0.0.1:8798'
 
@@ -92,6 +93,16 @@ class Service(unittest.TestCase):
         f = self.make()
         self.assertEqual(call(f'/api/faces/{f["id"]}/assets?name=a.png', 'POST', b'not a picture')[0], 400)
         self.assertEqual(call(f'/api/faces/{f["id"]}/assets?name=a.exe', 'POST', b'MZ')[0], 400)
+
+
+class Preview(unittest.TestCase):
+    def shown(self, focus):
+        def adb(*a, timeout=20): return 0, 'preview ready' if 'logcat' in a else f'  mCurrentFocus=Window{{1 u0 {focus}}}' if 'window' in a else ''
+        with mock.patch.object(watch, 'adb', adb), mock.patch.object(watch, 'install', lambda *a: ('x', True)), mock.patch.object(watch.time, 'sleep'):
+            return watch.preview('a.apk', 'local.ow2.fx', lambda s: None)
+
+    def test_tells_when_the_charging_screen_covers_it(self):
+        self.assertTrue(self.shown('local.ow2.fx/studio.engine.PreviewActivity')); self.assertFalse(self.shown('SysUI.Charging'))
 
 
 if __name__ == '__main__': unittest.main()
