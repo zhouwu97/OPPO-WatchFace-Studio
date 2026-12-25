@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Assets } from './render';
+import { LIBRARY } from './parts';
+import { H, W, type Assets } from './render';
 import type { Face } from './types';
 
 // The watch falls back to this font for Chinese, so the preview does too.
@@ -9,7 +10,8 @@ const hans = fallback.load().catch(() => null);
 const fonts = new Map<string, Promise<unknown>>(), images = new Map<string, HTMLImageElement>();
 const family = (url: string) => 'k' + url.replace(/\W/g, '_');
 
-export const fileUrl = (base: string, file: string) => /^fonts\/(Roboto|RobotoCondensed|CutiveMono|NotoSerif)-/.test(file) ? `/library/${file}` : `${base}/${file}`;
+const OWN = /^fonts\/[0-9a-f]{8}\.(ttf|otf)$/;  // Imported fonts get a random name; the rest come with the program.
+export const fileUrl = (base: string, file: string) => /^fonts\//.test(file) && !OWN.test(file) ? `/library/${file}` : `${base}/${file}`;
 
 export async function loadAssets(face: Face, base: string): Promise<Assets> {
   const jobs: Promise<unknown>[] = [hans];
@@ -26,17 +28,25 @@ export async function loadAssets(face: Face, base: string): Promise<Assets> {
   }
   await Promise.all(jobs);
   return {
-    font: k => `"${family(fileUrl(base, face.fonts[k] ?? face.fonts.label ?? ''))}", WatchHans, sans-serif`,
+    font: k => `"${family(fileUrl(base, face.fonts[k] ?? LIBRARY[k] ?? face.fonts.label ?? LIBRARY.label))}", WatchHans, sans-serif`,
     image: f => { const im = f ? images.get(`${base}/${f}`) : null; return im?.naturalWidth ? im : null; },
   };
 }
 
-export function useAssets(face: Face | null, base: string) {
+/** With `all`, the fonts of the style panel follow once the face itself is ready. */
+export function useAssets(face: Face | null, base: string, all = false) {
   const key = face ? JSON.stringify([face.fonts, face.background.file, face.background.poster, face.layers.map(l => l.file)]) : '';
   const [a, set] = useState<{ a: Assets; key: string } | null>(null);
   useEffect(() => {
-    let live = true; if (face) loadAssets(face, base).then(x => live && set({ a: x, key }));
+    let live = true; if (face) loadAssets(face, base).then(async x => { if (live) set({ a: x, key }); if (all && live) { const y = await loadAssets({ ...face, fonts: { ...LIBRARY, ...face.fonts } }, base); if (live) set({ a: { ...y }, key }); } });
     return () => { live = false; };
   }, [key, base]);
   return useMemo(() => a?.a ?? null, [a]);
+}
+/** Fill the watch screen without stretching the picture. */
+export async function cover(f: File): Promise<Blob> {
+  let im: ImageBitmap; try { im = await createImageBitmap(f); } catch { throw new Error('这张图片打不开'); }
+  const k = document.createElement('canvas'); k.width = W * 2; k.height = H * 2; const s = Math.max(k.width / im.width, k.height / im.height), w = im.width * s, h = im.height * s;
+  k.getContext('2d')!.drawImage(im, (k.width - w) / 2, (k.height - h) / 2, w, h);
+  return new Promise((ok, no) => k.toBlob(b => b ? ok(b) : no(new Error('图片处理失败')), 'image/png'));
 }

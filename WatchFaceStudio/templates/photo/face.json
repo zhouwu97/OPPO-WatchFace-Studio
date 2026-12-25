@@ -1,11 +1,12 @@
 {
  "schemaVersion": 1,
  "id": "",
- "name": "大字",
+ "name": "照片表盘",
  "author": "",
  "package": "",
  "model": "OW20W2",
  "build": 0,
+ "tag": "",
  "canvas": {
   "width": 372,
   "height": 430,
@@ -13,14 +14,17 @@
   "safeInset": 20
  },
  "theme": {
-  "bg": "#000000",
-  "accent": "#70F6CD",
-  "text": "#F5F7FF",
-  "muted": "#9A9AA0",
-  "line": "#3A3A3C"
+  "card": "#17191C",
+  "bg": "#15181D",
+  "accent": "#FFFFFF",
+  "accent2": "#FFB020",
+  "accent3": "#5B9DFF",
+  "text": "#FFFFFF",
+  "muted": "#E6E8EC",
+  "line": "#5A5F68"
  },
  "fonts": {
-  "digits": "fonts/RobotoCondensed-Bold.ttf",
+  "outfit": "fonts/Outfit-Light.ttf",
   "label": "fonts/Roboto-Medium.ttf"
  },
  "background": {
@@ -30,57 +34,37 @@
  },
  "layers": [
   {
-   "id": "hour",
-   "name": "时",
+   "id": "l1",
+   "name": "时间",
    "type": "text",
    "x": 186,
-   "y": 196,
-   "align": "center",
-   "font": "digits",
-   "size": 190,
+   "y": 330,
+   "size": 112,
    "color": "$text",
-   "bind": "time.now",
-   "empty": "--",
    "effect": "none",
    "low": {
     "mode": "same"
    },
-   "format": "HH"
-  },
-  {
-   "id": "minute",
-   "name": "分",
-   "type": "text",
-   "x": 186,
-   "y": 350,
+   "font": "outfit",
    "align": "center",
-   "font": "digits",
-   "size": 190,
-   "color": "$accent",
    "bind": "time.now",
-   "empty": "--",
-   "effect": "none",
-   "low": {
-    "mode": "same"
-   },
-   "format": "mm"
+   "format": "HH:mm"
   },
   {
-   "id": "date",
+   "id": "l2",
    "name": "日期",
    "type": "text",
    "x": 186,
-   "y": 398,
-   "align": "center",
-   "font": "label",
+   "y": 372,
    "size": 24,
    "color": "$muted",
-   "bind": "time.now",
-   "empty": "--",
    "effect": "none",
    "low": {
     "mode": "same"
    },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
    "format": "M月d日 EEE"
   }
  ]

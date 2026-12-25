@@ -1,0 +1,211 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "三环",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "运动",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#000000",
+  "accent": "#FF2D6F",
+  "accent2": "#A6E63B",
+  "accent3": "#38B9FF",
+  "text": "#FFFFFF",
+  "muted": "#B8BAC0",
+  "line": "#1E2024"
+ },
+ "fonts": {
+  "outfitb": "fonts/Outfit-SemiBold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "步数环",
+   "type": "arc",
+   "x": 186,
+   "y": 206,
+   "size": 152,
+   "color": "#33101B",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 24,
+   "bind": "activity.steps",
+   "max": 8000,
+   "activeColor": "$accent",
+   "gradient": [
+    "$accent",
+    "#FF8A5C"
+   ],
+   "gradientAngle": 45
+  },
+  {
+   "id": "l2",
+   "name": "电量环",
+   "type": "arc",
+   "x": 186,
+   "y": 206,
+   "size": 122,
+   "color": "#1F2B0E",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 24,
+   "bind": "battery.percent",
+   "max": 100,
+   "activeColor": "$accent2",
+   "gradient": [
+    "$accent2",
+    "#5FD63A"
+   ],
+   "gradientAngle": 45
+  },
+  {
+   "id": "l3",
+   "name": "心率环",
+   "type": "arc",
+   "x": 186,
+   "y": 206,
+   "size": 92,
+   "color": "#0B2436",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 24,
+   "bind": "heart.last",
+   "max": 180,
+   "activeColor": "$accent3",
+   "gradient": [
+    "$accent3",
+    "#3C7DFF"
+   ],
+   "gradientAngle": 45
+  },
+  {
+   "id": "l4",
+   "name": "时间",
+   "type": "text",
+   "x": 186,
+   "y": 216,
+   "size": 50,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "override",
+    "size": 104,
+    "y": 246
+   },
+   "font": "outfitb",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  },
+  {
+   "id": "l5",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 244,
+   "size": 18,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "EEE d"
+  },
+  {
+   "id": "l6",
+   "name": "步数",
+   "type": "text",
+   "x": 72,
+   "y": 406,
+   "size": 20,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "activity.steps",
+   "format": "{value:,} 步",
+   "empty": "--",
+   "tap": {
+    "open": "dailyActivity",
+    "area": [
+     17,
+     386,
+     110,
+     56
+    ]
+   }
+  },
+  {
+   "id": "l7",
+   "name": "电量",
+   "type": "text",
+   "x": 192,
+   "y": 406,
+   "size": 20,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "battery.percent",
+   "format": "电 {value}%",
+   "empty": "--"
+  },
+  {
+   "id": "l8",
+   "name": "心率",
+   "type": "text",
+   "x": 304,
+   "y": 406,
+   "size": 20,
+   "color": "$accent3",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "heart.last",
+   "format": "心 {value}",
+   "empty": "心 --",
+   "tap": {
+    "open": "heartRate",
+    "area": [
+     250,
+     366,
+     108,
+     60
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "几何",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "指针",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#EFE6D2",
+  "accent": "#D8412F",
+  "accent2": "#F2B134",
+  "accent3": "#1F4E8C",
+  "text": "#16181A",
+  "muted": "#EFE6D2",
+  "line": "#16181A"
+ },
+ "fonts": {
+  "outfitb": "fonts/Outfit-SemiBold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "左下色块",
+   "type": "shape",
+   "x": 0,
+   "y": 215,
+   "size": 0,
+   "color": "$accent3",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 186,
+   "h": 215,
+   "radius": 0
+  },
+  {
+   "id": "l2",
+   "name": "右上色块",
+   "type": "shape",
+   "x": 186,
+   "y": 0,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 186,
+   "h": 215,
+   "radius": 0
+  },
+  {
+   "id": "l3",
+   "name": "圆盘",
+   "type": "shape",
+   "x": 58,
+   "y": 87,
+   "size": 0,
+   "color": "$bg",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "ellipse",
+   "w": 256,
+   "h": 256
+  },
+  {
+   "id": "l4",
+   "name": "四分之一圆",
+   "type": "shape",
+   "x": 186,
+   "y": 87,
+   "size": 0,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 0C70.7 0 128 57.3 128 128L0 128Z",
+   "vw": 128,
+   "vh": 128,
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": "l5",
+   "name": "圆点刻度",
+   "type": "dial",
+   "x": 186,
+   "y": 215,
+   "size": 111,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "count": 12,
+   "majorEvery": 0,
+   "dot": 5
+  },
+  {
+   "id": "l6",
+   "name": "日期",
+   "type": "text",
+   "x": 40,
+   "y": 398,
+   "size": 52,
+   "color": "$bg",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "outfitb",
+   "align": "left",
+   "bind": "time.now",
+   "format": "d"
+  },
+  {
+   "id": "l7",
+   "name": "指针",
+   "type": "hands",
+   "x": 186,
+   "y": 215,
+   "size": 130,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "style": "block",
+   "secondColor": "$accent2",
+   "showSecond": false,
+   "bind": "time.hands"
+  }
+ ]
+}

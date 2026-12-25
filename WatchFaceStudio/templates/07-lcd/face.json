@@ -1,0 +1,216 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "液晶",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "复古",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#B4BF9B",
+  "accent": "#1D2418",
+  "accent2": "#5A6B3C",
+  "accent3": "#8C3B2A",
+  "text": "#1D2418",
+  "muted": "#1D2418",
+  "line": "#1D2418"
+ },
+ "fonts": {
+  "dseg": "fonts/DSEG7Classic-Bold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "上横线",
+   "type": "shape",
+   "x": 24,
+   "y": 122,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 324,
+   "h": 4,
+   "radius": 0
+  },
+  {
+   "id": "l2",
+   "name": "下横线",
+   "type": "shape",
+   "x": 24,
+   "y": 290,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 324,
+   "h": 4,
+   "radius": 0
+  },
+  {
+   "id": "l3",
+   "name": "日期",
+   "type": "text",
+   "x": 44,
+   "y": 98,
+   "size": 46,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "dseg",
+   "align": "left",
+   "bind": "time.now",
+   "format": "MM-dd"
+  },
+  {
+   "id": "l4",
+   "name": "星期",
+   "type": "text",
+   "x": 328,
+   "y": 96,
+   "size": 38,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "right",
+   "bind": "time.now",
+   "format": "EEE"
+  },
+  {
+   "id": "l5",
+   "name": "底影",
+   "type": "text",
+   "x": 186,
+   "y": 244,
+   "size": 92,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "dseg",
+   "align": "center",
+   "text": "88:88",
+   "opacity": 0.07
+  },
+  {
+   "id": "l6",
+   "name": "时间",
+   "type": "text",
+   "x": 186,
+   "y": 244,
+   "size": 92,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "dseg",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  },
+  {
+   "id": "l7",
+   "name": "步数字样",
+   "type": "text",
+   "x": 60,
+   "y": 330,
+   "size": 20,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "label",
+   "align": "left",
+   "text": "步数"
+  },
+  {
+   "id": "l8",
+   "name": "步数",
+   "type": "text",
+   "x": 60,
+   "y": 384,
+   "size": 40,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "dseg",
+   "align": "left",
+   "bind": "activity.steps",
+   "format": "{value}",
+   "empty": "----",
+   "tap": {
+    "open": "dailyActivity",
+    "area": [
+     44,
+     306,
+     140,
+     88
+    ]
+   }
+  },
+  {
+   "id": "l9",
+   "name": "电量字样",
+   "type": "text",
+   "x": 312,
+   "y": 330,
+   "size": 20,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "label",
+   "align": "right",
+   "text": "电量"
+  },
+  {
+   "id": "l10",
+   "name": "电量",
+   "type": "text",
+   "x": 312,
+   "y": 384,
+   "size": 40,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "dseg",
+   "align": "right",
+   "bind": "battery.percent",
+   "format": "{value}",
+   "empty": "--"
+  }
+ ]
+}

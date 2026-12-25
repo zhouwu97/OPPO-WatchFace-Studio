@@ -1,5 +1,5 @@
 """Talk to the watch through adb. Only acts on an OPPO Watch 2 (OW20W2)."""
-import re, shutil, subprocess, time
+import os, re, shutil, subprocess, time
 
 MODEL = 'OW20W2'
 NOWINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
@@ -10,7 +10,7 @@ class WatchError(Exception):
 
 
 def adb(*args, timeout=20):
-    exe = shutil.which('adb')
+    exe = shutil.which('adb') or shutil.which('adb', path=os.path.join(os.environ.get('ANDROID_HOME', ''), 'platform-tools'))
     if not exe: raise WatchError('电脑上没有找到 adb')
     try:
         r = subprocess.run([exe, *args], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, stdin=subprocess.DEVNULL, creationflags=NOWINDOW)

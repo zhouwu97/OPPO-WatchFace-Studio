@@ -18,7 +18,11 @@ final class FaceData {
    while((n=in.read(b))>0)o.write(b,0,n);
    json=new JSONObject(o.toString("UTF-8"));
   }
-  layers=json.getJSONArray("layers");theme=json.getJSONObject("theme");
+  JSONArray all=json.getJSONArray("layers");layers=new JSONArray();theme=json.getJSONObject("theme");
+  for(int i=0;i<all.length();i++){  // Some layers are only for low-power mode.
+   JSONObject l=all.optJSONObject(i),low=l==null?null:l.optJSONObject("low");
+   if(l!=null&&!l.optBoolean("hidden")&&!(low!=null&&low.optString("mode").equals("only")))layers.put(l);
+  }
  }
  int color(String v,int fallback){
   if(v==null||v.isEmpty())return fallback;

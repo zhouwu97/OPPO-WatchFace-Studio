@@ -1,0 +1,274 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "潜水",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "指针",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#04111F",
+  "bg": "#0B2F52",
+  "accent": "#FF7A1F",
+  "accent2": "#8FF0C8",
+  "accent3": "#FFE0C4",
+  "text": "#FFFFFF",
+  "muted": "#9FB9CF",
+  "line": "#8FB3D3"
+ },
+ "fonts": {
+  "chakra": "fonts/ChakraPetch-SemiBold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "表盘底",
+   "type": "shape",
+   "x": 46,
+   "y": 46,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 280,
+   "h": 338,
+   "radius": 46
+  },
+  {
+   "id": "l2",
+   "name": "外圈刻度",
+   "type": "dial",
+   "x": 186,
+   "y": 215,
+   "size": 170,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 8,
+   "radius": 62,
+   "count": 60,
+   "length": 14,
+   "majorEvery": 5,
+   "majorLength": 26,
+   "thickness": 2.5,
+   "majorThickness": 6,
+   "majorColor": "$text",
+   "skip": 10
+  },
+  {
+   "id": "l3",
+   "name": "十二点标记",
+   "type": "shape",
+   "x": 170,
+   "y": 12,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 0L32 0L16 28Z",
+   "vw": 32,
+   "vh": 28,
+   "w": 32,
+   "h": 28
+  },
+  {
+   "id": "l4",
+   "name": "外圈数字",
+   "type": "numerals",
+   "x": 186,
+   "y": 215,
+   "size": 160,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 25,
+   "radius": 50,
+   "labels": [
+    "",
+    "10",
+    "20",
+    "30",
+    "40",
+    "50"
+   ],
+   "font": "chakra",
+   "textSize": 26
+  },
+  {
+   "id": "l5",
+   "name": "夜光点",
+   "type": "dial",
+   "x": 186,
+   "y": 215,
+   "size": 120,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 74,
+   "radius": 34,
+   "count": 12,
+   "majorEvery": 0,
+   "skip": 3,
+   "dot": 9
+  },
+  {
+   "id": "l6",
+   "name": "12点夜光",
+   "type": "shape",
+   "x": 180,
+   "y": 60,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 12,
+   "h": 32,
+   "radius": 4
+  },
+  {
+   "id": "l7",
+   "name": "3点夜光",
+   "type": "shape",
+   "x": 282,
+   "y": 209,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 32,
+   "h": 12,
+   "radius": 4
+  },
+  {
+   "id": "l8",
+   "name": "6点夜光",
+   "type": "shape",
+   "x": 180,
+   "y": 338,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 12,
+   "h": 32,
+   "radius": 4
+  },
+  {
+   "id": "l9",
+   "name": "9点夜光",
+   "type": "shape",
+   "x": 58,
+   "y": 209,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 32,
+   "h": 12,
+   "radius": 4
+  },
+  {
+   "id": "l10",
+   "name": "心率",
+   "type": "text",
+   "x": 186,
+   "y": 318,
+   "size": 34,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "chakra",
+   "align": "center",
+   "bind": "heart.last",
+   "format": "{value}",
+   "empty": "--",
+   "tap": {
+    "open": "heartRate",
+    "area": [
+     136,
+     284,
+     100,
+     72
+    ]
+   }
+  },
+  {
+   "id": "l11",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 150,
+   "size": 26,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "chakra",
+   "align": "center",
+   "bind": "time.now",
+   "format": "d"
+  },
+  {
+   "id": "l12",
+   "name": "指针",
+   "type": "hands",
+   "x": 186,
+   "y": 215,
+   "size": 146,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "style": "lume",
+   "minuteColor": "$accent",
+   "insertColor": "$accent2",
+   "secondColor": "$text",
+   "showSecond": true,
+   "bind": "time.hands"
+  }
+ ]
+}

@@ -43,7 +43,7 @@ class Service(unittest.TestCase):
     @classmethod
     def tearDownClass(cls): cls.s.shutdown(); cls.s.server_close(); TMP.cleanup()
 
-    def make(self): return json.loads(call('/api/faces', 'POST', b'{"template":"1-orange-tick"}')[1])
+    def make(self): return json.loads(call('/api/faces', 'POST', b'{"template":"01-race"}')[1])
 
     def test_other_sites_are_refused(self):
         self.assertEqual(call('/api/faces', headers={'Host': 'evil.example'})[0], 403)
@@ -65,11 +65,28 @@ class Service(unittest.TestCase):
     def test_export_import_copy_delete(self):
         f = self.make(); code, z = call(f'/api/faces/{f["id"]}/export'); self.assertEqual(code, 200)
         g = json.loads(call('/api/import', 'POST', z)[1]); self.assertNotEqual(g['package'], f['package']); self.assertEqual(g['layers'], f['layers'])
-        self.assertTrue((pathlib.Path(TMP.name) / g['id'] / 'fonts/RobotoCondensed-Bold.ttf').exists())
+        self.assertTrue((pathlib.Path(TMP.name) / g['id'] / 'fonts/SairaExtraCondensed-Bold.ttf').exists())
         self.assertEqual(call('/api/import', 'POST', b'nope')[0], 400)
-        c = json.loads(call(f'/api/faces/{f["id"]}/copy', 'POST', b'')[1]); self.assertEqual(c['name'], '橙刻 副本')
+        c = json.loads(call(f'/api/faces/{f["id"]}/copy', 'POST', b'')[1]); self.assertEqual(c['name'], '赛道 副本')
         self.assertEqual(call(f'/api/faces/{c["id"]}', 'DELETE')[0], 200); self.assertEqual(call(f'/api/faces/{c["id"]}')[0], 404)
         self.assertTrue(any((pathlib.Path(TMP.name) / '.trash').iterdir()))
+
+    def test_every_template_opens(self):
+        for t in json.loads(call('/api/templates')[1]):
+            f = json.loads(call('/api/faces', 'POST', json.dumps({'template': t['id']}).encode())[1]); p = pathlib.Path(TMP.name) / f['id']
+            self.assertNotIn('tag', f); self.assertEqual(len({l['id'] for l in f['layers']}), len(f['layers']))
+            for n in server.builder.used_files(f): self.assertTrue((p / n).is_file(), (t['id'], n))
+            for l in f['layers']: self.assertIn(l.get('font', 'label'), f['fonts'])
+
+    def test_old_and_broken_files_do_not_break_the_list(self):
+        import shutil
+        old, bad = pathlib.Path(TMP.name) / 'fold1', pathlib.Path(TMP.name) / 'fbad1'; shutil.copytree(server.ROOT / 'examples/orange-tick', old); bad.mkdir(); (bad / 'face.json').write_text('[]')
+        got = {x['face']['name']: x['face'] for x in json.loads(call('/api/faces')[1])}
+        self.assertEqual(got['橙刻']['background']['type'], 'color'); shutil.rmtree(old); shutil.rmtree(bad)
+
+    def test_unused_fonts_are_not_packed(self):
+        f = self.make(); f['fonts']['brush'] = 'fonts/MaShanZheng-Regular.ttf'
+        self.assertNotIn('fonts/MaShanZheng-Regular.ttf', server.builder.used_files(f))
 
     def test_bad_uploads(self):
         f = self.make()

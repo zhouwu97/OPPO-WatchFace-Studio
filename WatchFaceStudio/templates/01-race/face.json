@@ -1,0 +1,241 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "赛道",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "数字",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#08090A",
+  "accent": "#FF2E38",
+  "accent2": "#FF7A1A",
+  "accent3": "#FFD23C",
+  "text": "#FFFFFF",
+  "muted": "#A3A7AF",
+  "line": "#26282C"
+ },
+ "fonts": {
+  "saira": "fonts/SairaCondensed-SemiBold.ttf",
+  "sairax": "fonts/SairaExtraCondensed-Bold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "弧线",
+   "type": "arc",
+   "x": 186,
+   "y": 208,
+   "size": 160,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "from": -132,
+   "to": 132,
+   "thickness": 12,
+   "cap": "butt"
+  },
+  {
+   "id": "l2",
+   "name": "红区",
+   "type": "arc",
+   "x": 186,
+   "y": 208,
+   "size": 160,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "from": 88,
+   "to": 132,
+   "thickness": 12,
+   "cap": "butt"
+  },
+  {
+   "id": "l3",
+   "name": "刻度",
+   "type": "dial",
+   "x": 186,
+   "y": 208,
+   "size": 150,
+   "color": "#7B7F87",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "from": -132,
+   "to": 132,
+   "count": 60,
+   "length": 10,
+   "majorEvery": 10,
+   "majorLength": 22,
+   "thickness": 2,
+   "majorThickness": 4,
+   "majorColor": "$text",
+   "hotFrom": 51,
+   "hotColor": "$accent"
+  },
+  {
+   "id": "l4",
+   "name": "刻度数字",
+   "type": "numerals",
+   "x": 186,
+   "y": 208,
+   "size": 107,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "from": -132,
+   "to": 132,
+   "labels": [
+    "0",
+    "10",
+    "20",
+    "30",
+    "40",
+    "50",
+    "60"
+   ],
+   "font": "saira",
+   "textSize": 27,
+   "hotFrom": 6,
+   "hotColor": "$accent"
+  },
+  {
+   "id": "l5",
+   "name": "秒针",
+   "type": "pointer",
+   "x": 186,
+   "y": 208,
+   "size": 158,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "from": -132,
+   "to": 132,
+   "inner": 84,
+   "thickness": 7,
+   "bind": "time.second",
+   "max": 60
+  },
+  {
+   "id": "l6",
+   "name": "时间",
+   "type": "text",
+   "x": 186,
+   "y": 236,
+   "size": 80,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "sairax",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  },
+  {
+   "id": "l7",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 268,
+   "size": 18,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "M月d日 EEE"
+  },
+  {
+   "id": "l8",
+   "name": "步数",
+   "type": "text",
+   "x": 112,
+   "y": 362,
+   "size": 40,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "saira",
+   "align": "center",
+   "bind": "activity.steps",
+   "format": "{value:,}",
+   "empty": "--",
+   "caption": "步数",
+   "tap": {
+    "open": "dailyActivity",
+    "area": [
+     56,
+     322,
+     112,
+     72
+    ]
+   }
+  },
+  {
+   "id": "l9",
+   "name": "电量",
+   "type": "text",
+   "x": 260,
+   "y": 362,
+   "size": 40,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "saira",
+   "align": "center",
+   "bind": "battery.percent",
+   "format": "{value}%",
+   "empty": "--",
+   "caption": "电量"
+  },
+  {
+   "id": "l10",
+   "name": "分隔线",
+   "type": "shape",
+   "x": 185,
+   "y": 334,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "rect",
+   "w": 2,
+   "h": 56,
+   "radius": 0
+  }
+ ]
+}

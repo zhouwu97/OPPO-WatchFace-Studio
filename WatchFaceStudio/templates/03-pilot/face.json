@@ -1,0 +1,163 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "飞行",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "指针",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#0C0E10",
+  "accent": "#FF8A1F",
+  "accent2": "#8FE3C0",
+  "accent3": "#F2B134",
+  "text": "#F3F1E8",
+  "muted": "#9B9DA0",
+  "line": "#8B8D8F"
+ },
+ "fonts": {
+  "b612": "fonts/B612-Bold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "刻度",
+   "type": "dial",
+   "x": 186,
+   "y": 215,
+   "size": 170,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 12,
+   "radius": 58,
+   "count": 60,
+   "length": 12,
+   "majorEvery": 5,
+   "majorLength": 24,
+   "thickness": 2.5,
+   "majorThickness": 6,
+   "majorColor": "$text"
+  },
+  {
+   "id": "l2",
+   "name": "十二点标记",
+   "type": "shape",
+   "x": 165,
+   "y": 13,
+   "size": 0,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 0L42 0L21 36Z",
+   "vw": 42,
+   "vh": 36,
+   "w": 42,
+   "h": 36
+  },
+  {
+   "id": "l3",
+   "name": "数字",
+   "type": "numerals",
+   "x": 186,
+   "y": 215,
+   "size": 130,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 60,
+   "radius": 70,
+   "labels": [
+    "",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+   ],
+   "font": "b612",
+   "textSize": 42
+  },
+  {
+   "id": "l4",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 146,
+   "size": 20,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "d EEE"
+  },
+  {
+   "id": "l5",
+   "name": "电量",
+   "type": "text",
+   "x": 186,
+   "y": 318,
+   "size": 20,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "b612",
+   "align": "center",
+   "bind": "battery.percent",
+   "format": "{value}%",
+   "empty": "--"
+  },
+  {
+   "id": "l6",
+   "name": "指针",
+   "type": "hands",
+   "x": 186,
+   "y": 215,
+   "size": 162,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "style": "pilot",
+   "secondColor": "$accent",
+   "showSecond": true,
+   "bind": "time.hands"
+  }
+ ]
+}

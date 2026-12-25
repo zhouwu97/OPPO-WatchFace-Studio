@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useAssets } from './assets';
-import { drawFace, H, W } from './render';
+import { drawFace, H, W, type Assets } from './render';
 import type { Face, Sim } from './types';
 
 const PATHS: Record<string, ReactNode> = {
@@ -18,13 +18,23 @@ export function Num({ label, value, onChange, min = -999, max = 999 }: { label: 
   const commit = () => { const n = Number(t); if (t.trim() && Number.isFinite(n)) onChange(Math.round(Math.min(max, Math.max(min, n)))); else set(String(value)); };
   return <label className="field"><span>{label}</span><input inputMode="numeric" value={t} onChange={e => set(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') commit(); }} /></label>;
 }
+export function Slider({ label, value, min, max, step = 1, onChange, show = true }: { label: string; value: number; min: number; max: number; step?: number; onChange(n: number): void; show?: boolean | string }) {
+  const v = Math.min(max, Math.max(min, value)), input = <input aria-label={label} type="range" min={min} max={max} step={step} value={v} style={{ '--p': `${(v - min) / (max - min) * 100}%` } as CSSProperties} onChange={e => onChange(+e.target.value)} />;
+  return show ? <Row label={label} extra={<output>{typeof show === 'string' ? show : Math.round(value * 10) / 10}</output>}>{input}</Row> : input;
+}
+/** One line: a name, and a menu on the right. */
+export const Pick = <T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange(v: T): void }) =>
+  <label className="line"><span>{label}</span><select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>;
 export function Dialog({ title, onClose, children }: { title: string; onClose?(): void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} onCancel={e => { e.preventDefault(); onClose?.(); }}><h2>{title}</h2>{children}</dialog>;
 }
 export function Thumb({ face, base, sim }: { face: Face; base: string; sim: Sim }) {
-  const ref = useRef<HTMLCanvasElement>(null), assets = useAssets(face, base);
+  return <FaceCanvas face={face} assets={useAssets(face, base)} sim={sim} />;
+}
+export function FaceCanvas({ face, assets, sim }: { face: Face; assets: Assets | null; sim: Sim }) {
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => { const c = ref.current?.getContext('2d'); if (!c || !assets) return; c.setTransform(1, 0, 0, 1, 0, 0); drawFace(c, face, sim, assets); }, [assets, face, sim]);
   return <canvas ref={ref} width={W} height={H} className="thumb" />;
 }

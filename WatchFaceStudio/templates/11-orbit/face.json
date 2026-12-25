@@ -1,0 +1,212 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "轨道",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "创意",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#060A16",
+  "accent": "#FF7EA8",
+  "accent2": "#6F8CFF",
+  "accent3": "#FFC46B",
+  "text": "#FFFFFF",
+  "muted": "#8EA2D8",
+  "line": "#2B3A66"
+ },
+ "fonts": {
+  "outfitb": "fonts/Outfit-SemiBold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "星星",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "size": 0,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M38.4 90C38.4 87.9 41.6 87.9 41.6 90C41.6 92.1 38.4 92.1 38.4 90ZM328 60C328 57.4 332 57.4 332 60C332 62.6 328 62.6 328 60ZM298.4 380C298.4 377.9 301.6 377.9 301.6 380C301.6 382.1 298.4 382.1 298.4 380ZM68 370C68 367.4 72 367.4 72 370C72 372.6 68 372.6 68 370ZM208.6 40C208.6 38.2 211.4 38.2 211.4 40C211.4 41.8 208.6 41.8 208.6 40ZM26.4 240C26.4 237.9 29.6 237.9 29.6 240C29.6 242.1 26.4 242.1 26.4 240ZM344.6 250C344.6 248.2 347.4 248.2 347.4 250C347.4 251.8 344.6 251.8 344.6 250ZM118.8 60C118.8 58.4 121.2 58.4 121.2 60C121.2 61.6 118.8 61.6 118.8 60Z",
+   "vw": 372,
+   "vh": 430,
+   "w": 372,
+   "h": 430
+  },
+  {
+   "id": "l2",
+   "name": "分钟轨道",
+   "type": "arc",
+   "x": 186,
+   "y": 215,
+   "size": 150,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 2
+  },
+  {
+   "id": "l3",
+   "name": "小时轨道",
+   "type": "arc",
+   "x": 186,
+   "y": 215,
+   "size": 94,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 2
+  },
+  {
+   "id": "l4",
+   "name": "小时轨迹",
+   "type": "arc",
+   "x": 186,
+   "y": 215,
+   "size": 94,
+   "color": "none",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 3,
+   "bind": "time.hour",
+   "max": 12,
+   "activeColor": "$accent2"
+  },
+  {
+   "id": "l5",
+   "name": "分钟轨迹",
+   "type": "arc",
+   "x": 186,
+   "y": 215,
+   "size": 150,
+   "color": "none",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 3,
+   "bind": "time.minute",
+   "max": 60,
+   "activeColor": "$accent"
+  },
+  {
+   "id": "l6",
+   "name": "太阳",
+   "type": "shape",
+   "x": 146,
+   "y": 175,
+   "size": 0,
+   "color": "$accent3",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "ellipse",
+   "w": 80,
+   "h": 80,
+   "gradient": [
+    "#FFE29A",
+    "#FF9D4D"
+   ]
+  },
+  {
+   "id": "l7",
+   "name": "星期",
+   "type": "text",
+   "x": 186,
+   "y": 223,
+   "size": 22,
+   "color": "#4A2408",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "EEE"
+  },
+  {
+   "id": "l8",
+   "name": "小时",
+   "type": "pointer",
+   "x": 186,
+   "y": 215,
+   "size": 94,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "dot": 32,
+   "format": "H",
+   "font": "outfitb",
+   "textSize": 36,
+   "textColor": "$text",
+   "bind": "time.hour",
+   "max": 12
+  },
+  {
+   "id": "l9",
+   "name": "分钟",
+   "type": "pointer",
+   "x": 186,
+   "y": 215,
+   "size": 150,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "dot": 32,
+   "format": "mm",
+   "font": "outfitb",
+   "textSize": 36,
+   "textColor": "#2A0714",
+   "bind": "time.minute",
+   "max": 60
+  },
+  {
+   "id": "l10",
+   "name": "轻智能时间",
+   "type": "text",
+   "x": 186,
+   "y": 232,
+   "size": 52,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "only"
+   },
+   "font": "outfitb",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  }
+ ]
+}

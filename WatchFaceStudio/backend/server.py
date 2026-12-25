@@ -7,6 +7,7 @@ import builder, watch
 ROOT = builder.ROOT
 FACES = pathlib.Path(os.environ.get('STUDIO_PROJECTS') or builder.HOME / 'Projects')
 DIST, LIBRARY, TEMPLATES = ROOT / 'frontend/dist', ROOT / 'library', ROOT / 'templates'
+DEVICE_FONTS = builder.HOME / 'WatchFaceStudio/library/preview-only'  # Taken from the watch, so never packed into the exe.
 PORT = int(os.environ.get('STUDIO_PORT', '8765'))
 IMAGE, VIDEO, FONT = {'.png', '.jpg', '.jpeg', '.webp'}, {'.mp4', '.mov', '.webm', '.mkv', '.m4v', '.gif'}, {'.ttf', '.otf'}
 MAX_BODY = 300 * 1024 * 1024
@@ -25,7 +26,16 @@ def folder(face_id):
     return p
 
 
-def read_face(p): return json.loads((p / 'face.json').read_text('utf-8'))
+def complete(face):
+    """Fill in what early files leave out, so one of them cannot break the whole list."""
+    if not isinstance(face.get('background'), dict): face['background'] = {'type': 'color', 'color': '$bg', 'dim': 0}
+    for i, l in enumerate(face.get('layers', [])):
+        if not isinstance(l.get('low'), dict): l['low'] = {'mode': 'same'}
+        for k, v in (('id', f'l{i}'), ('name', '组件'), ('x', 186), ('y', 215), ('size', 0), ('color', '$text')): l.setdefault(k, v)
+    return face
+
+
+def read_face(p): return complete(json.loads((p / 'face.json').read_text('utf-8')))
 
 
 def check(face):
@@ -38,7 +48,7 @@ def check(face):
     names = list(face['fonts'].values()) + [face.get('background', {}).get(k) for k in ('file', 'poster')] + [l.get('file') for l in face['layers']]
     for n in names:
         if n and not (isinstance(n, str) and re.fullmatch(r'(fonts|images|videos)/[\w\-]+\.(png|jpg|webp|mp4|ttf|otf)', n, re.A)): raise Bad('素材路径不对')
-    return face
+    return complete(face)
 
 
 def write_face(p, face):
@@ -69,7 +79,7 @@ def create(template):
     source = TEMPLATES / template
     if not (source / 'face.json').is_file(): raise Bad('模板不存在', 404)
     i = new_id(); shutil.copytree(source, FACES / i)
-    face = adopt(check(read_face(FACES / i)), i); bundled_fonts(face, FACES / i); write_face(FACES / i, face)
+    face = adopt(check(read_face(FACES / i)), i); face.pop('tag', None); bundled_fonts(face, FACES / i); write_face(FACES / i, face)
     return face
 
 
@@ -220,6 +230,7 @@ class Handler(BaseHTTPRequestHandler):
         if s[:1] != ['api']:
             if m != 'GET': raise Bad('不支持', 405)
             if s[:1] == ['files'] and len(s) >= 3: return self.file(folder(s[1]), '/'.join(s[2:]))
+            if s[:2] == ['library', 'preview-only']: return self.file(DEVICE_FONTS, '/'.join(s[2:]))
             if s[:1] == ['library']: return self.file(LIBRARY, '/'.join(s[1:]))
             if s[:1] == ['templates'] and len(s) >= 3: return self.file(TEMPLATES, '/'.join(s[1:]))
             if not (DIST / 'index.html').exists(): raise Bad('界面还没有生成，请在 frontend 目录运行 npm run build', 500)
@@ -232,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
             for d in FACES.iterdir():
                 if re.fullmatch(r'[a-z][a-z0-9]{1,30}', d.name) and (d / 'face.json').is_file():
                     try: out.append(summary(d))
-                    except ValueError: pass
+                    except (ValueError, AttributeError): pass
             return self.reply(sorted(out, key=lambda x: -x['modified']))
         if s == ['faces'] and m == 'POST': return self.reply(create(json.loads(data).get('template', '')))
         if s == ['import'] and m == 'POST': return self.reply(unpack(data))
@@ -266,25 +277,54 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def open_window(url):
-    """An app-style window: the same page, without tabs or an address bar."""
+    """An app-style window: the same page, without tabs or an address bar. Returns its process, if we own it."""
+    profile = pathlib.Path(os.environ.get('LOCALAPPDATA') or builder.HOME) / 'WatchFaceStudio/window'
     for base in ('ProgramFiles', 'ProgramFiles(x86)', 'LocalAppData'):
         for rel in (r'Google\Chrome\Application\chrome.exe', r'Microsoft\Edge\Application\msedge.exe'):
             exe = pathlib.Path(os.environ.get(base, '')) / rel
-            if exe.is_file(): subprocess.Popen([str(exe), f'--app={url}', '--window-size=1440,940']); return
+            if exe.is_file():
+                # Its own profile keeps this window separate from the browser, so closing it can end the program.
+                return subprocess.Popen([str(exe), f'--app={url}', f'--user-data-dir={profile}', '--window-size=1440,940', '--no-first-run', '--no-default-browser-check', '--disable-background-mode', '--disable-sync'])
     webbrowser.open(url)
 
 
+def fail(message):
+    if builder.FROZEN:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, message, '表盘设计器', 0x10)
+    else: print(message, flush=True)
+
+
+def ours(url):
+    """Is the program already holding the port another copy of this one?"""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url + 'api/templates', timeout=3) as r: return isinstance(json.loads(r.read()), list)
+    except (OSError, ValueError): return False
+
+
 def main():
-    FACES.mkdir(parents=True, exist_ok=True)
-    url = f'http://127.0.0.1:{PORT}/'
+    url, window = f'http://127.0.0.1:{PORT}/', '--no-window' not in sys.argv
+    try: FACES.mkdir(parents=True, exist_ok=True)
+    except OSError: return fail(f'不能在这里保存表盘：{FACES}')
     try: server = Server(('127.0.0.1', PORT), Handler)
     except OSError:
-        if '--no-window' not in sys.argv: open_window(url)
+        if not ours(url): return fail(f'端口 {PORT} 被别的程序占用了，请关掉它再试')
+        if window: open_window(url)  # Already running: just bring up its window.
         return
-    print('表盘设计器已启动。用完关闭这个窗口即可。', flush=True)
-    if '--no-window' not in sys.argv: threading.Timer(.4, open_window, [url]).start()
-    try: server.serve_forever()
+    print('表盘设计器已启动，关闭设计器窗口就会退出。', flush=True)
+    if not window:
+        try: server.serve_forever()
+        except KeyboardInterrupt: pass
+        return
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    shown = open_window(url)
+    try:
+        if shown is None: threading.Event().wait()
+        shown.wait()
     except KeyboardInterrupt: pass
+    job_lock.acquire(timeout=180)  # Let an install that is under way finish.
+    server.shutdown()
 
 
 if __name__ == '__main__':

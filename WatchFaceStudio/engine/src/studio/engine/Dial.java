@@ -44,52 +44,88 @@ final class Dial extends View {
    case "activity.steps":v=steps;break;
    case "heart.last":v=heart;break;
    case "time.second":v=cal.get(Calendar.SECOND);break;
+   case "time.minute":v=cal.get(Calendar.MINUTE);break;
    default:return null;
   }
   return v<0||v==0&&bind.equals("heart.last")?null:v;
  }
+ /** How full a bound layer is, 0 to 1, or -1 when there is no reading. */
+ private float level(JSONObject l){
+  String b=l.isNull("bind")?"":l.optString("bind");double v;
+  if(b.equals("time.hour"))v=cal.get(Calendar.HOUR)+cal.get(Calendar.MINUTE)/60.0;
+  else{Integer n=number(b);if(n==null)return -1;v=n;}
+  return (float)Math.max(0,Math.min(1,v/l.optDouble("max",100)));
+ }
  private static String two(int n){return n<10?"0"+n:Integer.toString(n);}
- private String time(String f){
-  int h=cal.get(Calendar.HOUR_OF_DAY),h12=h%12==0?12:h%12;StringBuilder o=new StringBuilder();
+ private static final String CN="零一二三四五六七八九";
+ private static String chinese(int n){return n<10?CN.substring(n,n+1):(n<20?"":CN.substring(n/10,n/10+1))+"十"+(n%10>0?CN.substring(n%10,n%10+1):"");}
+ private static String one(int n,boolean cn){return cn?chinese(n):Integer.toString(n);}
+ private static String pad(int n,boolean cn){return cn?(n<10?"零":"")+chinese(n):two(n);}
+ private String time(String f,boolean cn){
+  int h=cal.get(Calendar.HOUR_OF_DAY),h12=h%12==0?12:h%12,min=cal.get(Calendar.MINUTE),mon=cal.get(Calendar.MONTH)+1,day=cal.get(Calendar.DAY_OF_MONTH);StringBuilder o=new StringBuilder();
   for(int i=0;i<f.length();){
    char c=f.charAt(i);int n=1;while(i+n<f.length()&&f.charAt(i+n)==c)n++;
-   int w=cal.get(Calendar.DAY_OF_WEEK)-1;
+   int w=cal.get(Calendar.DAY_OF_WEEK)-1;boolean big=n>1&&!cn;
    switch(c){
-    case 'H':o.append(n>1?two(h):""+h);break;
-    case 'h':o.append(n>1?two(h12):""+h12);break;
-    case 'm':o.append(two(cal.get(Calendar.MINUTE)));break;
-    case 's':o.append(two(cal.get(Calendar.SECOND)));break;
-    case 'M':o.append(n>1?two(cal.get(Calendar.MONTH)+1):""+(cal.get(Calendar.MONTH)+1));break;
-    case 'd':o.append(n>1?two(cal.get(Calendar.DAY_OF_MONTH)):""+cal.get(Calendar.DAY_OF_MONTH));break;
-    case 'E':o.append(n>3?"星期":"周").append(WEEK[w]);break;
+    case 'H':o.append(big?two(h):one(h,cn));break;
+    case 'h':o.append(big?two(h12):one(h12,cn));break;
+    case 'm':o.append(cn&&min==0?"整":pad(min,cn));break;
+    case 's':o.append(pad(cal.get(Calendar.SECOND),cn));break;
+    case 'M':o.append(big?two(mon):one(mon,cn));break;
+    case 'd':o.append(big?two(day):one(day,cn));break;
+    case 'E':o.append(n>3?"星期":n>1?"周":"").append(WEEK[w]);break;
     case 'a':o.append(h<12?"上午":"下午");break;
     default:for(int k=0;k<n;k++)o.append(c);
    }
    i+=n;
   }
-  return o.toString();
+  return cn?o.toString().replace("整分","整"):o.toString();
  }
  private String value(JSONObject l){
   String b=l.optString("bind");
   if(b.isEmpty()||l.isNull("bind"))return l.optString("text");
-  if(b.equals("time.now"))return time(l.optString("format","HH:mm"));
+  if(b.equals("time.now"))return time(l.optString("format","HH:mm"),l.optBoolean("cn"));
   Integer v=number(b);
   if(v==null)return l.optString("empty","--");
-  return l.optString("format","{value}").replace("{value:,}",String.format(Locale.US,"%,d",v)).replace("{value}",v.toString());
+  return l.optString("format","{value}").replace("{value:,}",String.format(Locale.US,"%,d",v)).replace("{value:k}",String.format(Locale.US,"%.1f",Math.round(v/100.0)/10.0)).replace("{value}",v.toString());
  }
- private void text(Canvas c,String s,JSONObject l,float y,float size,int color){
-  p.setStyle(Paint.Style.FILL);p.setTypeface(face.font(l.optString("font","label")));p.setTextSize(size);
-  String a=l.optString("align","center");
-  p.setTextAlign(a.equals("left")?Paint.Align.LEFT:a.equals("right")?Paint.Align.RIGHT:Paint.Align.CENTER);
-  int alpha=p.getAlpha();p.setColor(color);p.setAlpha(alpha*Color.alpha(color)/255);
-  c.drawText(s,(float)l.optDouble("x"),y,p);p.setAlpha(alpha);
+ private static float num(JSONObject l,String k,double d){return (float)l.optDouble(k,d);}
+ /** Sets a flat colour and keeps the layer's opacity. In always-on mode dark ink would vanish on black. */
+ private void ink(int color,int alpha){
+  if(ambient&&(Color.red(color)*3+Color.green(color)*6+Color.blue(color))/10<90)color=0xffd8d8d8;
+  p.setShader(null);p.setColor(color);p.setAlpha(alpha*Color.alpha(color)/255);
+ }
+ private int color(JSONObject l,String k,int fallback){return face.color(l.optString(k),fallback);}
+ /** The layer's gradient across a box, or its colour. */
+ private void ink(JSONObject l,int alpha,float x,float y,float w,float h,int plain){
+  ink(plain,alpha);JSONArray g=l.optJSONArray("gradient");
+  if(g==null||g.length()<2||ambient)return;
+  double t=Math.toRadians(l.optDouble("gradientAngle",0)),dx=Math.sin(t),dy=Math.cos(t),half=(Math.abs(w*dx)+Math.abs(h*dy))/2;
+  int[] stops=new int[g.length()];for(int i=0;i<stops.length;i++)stops[i]=face.color(g.optString(i),-1);
+  float cx=x+w/2,cy=y+h/2;p.setColor(Color.BLACK);p.setAlpha(alpha);
+  p.setShader(new LinearGradient((float)(cx-dx*half),(float)(cy-dy*half),(float)(cx+dx*half),(float)(cy+dy*half),stops,null,Shader.TileMode.CLAMP));
+ }
+ private void text(Canvas c,JSONObject l,int alpha){
+  String s=value(l),a=l.optString("align","center");float x=num(l,"x",0),y=num(l,"y",0),size=num(l,"size",30);int main=color(l,"color",-1);
+  p.setStyle(Paint.Style.FILL);p.setTypeface(face.font(l.optString("font","label")));
+  if(l.optBoolean("vertical")){
+   int n=s.codePointCount(0,s.length());size=Math.min(size,num(l,"h",380)/Math.max(1,n)/1.05f);float pitch=size*1.05f;
+   p.setTextAlign(Paint.Align.CENTER);p.setTextSize(size);ink(l,alpha,x-size/2,y,size,pitch*n,main);
+   for(int i=0,k=0;i<n;i++){int e=s.offsetByCodePoints(k,1);c.drawText(s,k,e,x,y+pitch*i+size*.86f,p);k=e;}
+   p.setShader(null);return;
+  }
+  p.setTextSize(size);p.setTextAlign(a.equals("left")?Paint.Align.LEFT:a.equals("right")?Paint.Align.RIGHT:Paint.Align.CENTER);
+  float w=l.has("gradient")?p.measureText(s):0;
+  ink(l,alpha,a.equals("left")?x:a.equals("right")?x-w:x-w/2,y-size*.72f,w,size*.72f,main);
+  c.drawText(s,x,y,p);p.setShader(null);
+  if(!l.optString("caption").isEmpty()&&!ambient){p.setTypeface(face.font("label"));p.setTextSize(20);ink(face.color("$muted",0xff9a9aa0),alpha);c.drawText(l.optString("caption"),x,y+30,p);}
  }
  /** Centre of a layer, used as the origin for effects. */
  private float[] center(JSONObject l){
   float x=(float)l.optDouble("x",186),y=(float)l.optDouble("y",215);
   switch(l.optString("type")){
-   case "text":return new float[]{x,y-(float)l.optDouble("size",30)*.36f};
-   case "image":return new float[]{x+(float)l.optDouble("w")/2,y+(float)l.optDouble("h")/2};
+   case "text":return l.optBoolean("vertical")?new float[]{x,y+num(l,"h",380)/2}:new float[]{x,y-num(l,"size",30)*.36f};
+   case "image":case "shape":case "bar":return new float[]{x+(float)l.optDouble("w")/2,y+(float)l.optDouble("h")/2};
    default:return new float[]{x,y};
   }
  }
@@ -131,39 +167,121 @@ final class Dial extends View {
    c.drawLine((float)x,(float)y,(float)(x+nx*L),(float)(y+ny*L),p);
   }
  }
- private void hand(Canvas c,float x,float y,double deg,float len,float tail,float w,int color){
-  c.save();c.rotate((float)deg,x,y);p.setStyle(Paint.Style.FILL);int a=p.getAlpha();p.setColor(color);p.setAlpha(a);
-  c.drawRoundRect(x-w/2,y-len,x+w/2,y+tail,w/2,w/2,p);c.restore();
- }
- private void hands(Canvas c,JSONObject l){
-  float x=(float)l.optDouble("x",186),y=(float)l.optDouble("y",215),r=(float)l.optDouble("size",160);
-  int main=face.color(l.optString("color"),-1),sec=face.color(l.optString("secondColor"),main);
-  int h=cal.get(Calendar.HOUR),m=cal.get(Calendar.MINUTE),s=cal.get(Calendar.SECOND);
-  hand(c,x,y,h*30+m*.5,r*.56f,r*.1f,r*.085f,main);
-  hand(c,x,y,m*6+s*.1,r*.86f,r*.1f,r*.06f,main);
-  if(l.optBoolean("showSecond",true)&&!ambient)hand(c,x,y,s*6,r*.95f,r*.2f,r*.02f,sec);
-  p.setStyle(Paint.Style.FILL);p.setColor(sec);c.drawCircle(x,y,r*.05f,p);
- }
- private void icon(Canvas c,JSONObject l){
-  float x=(float)l.optDouble("x"),y=(float)l.optDouble("y"),k=(float)l.optDouble("size",40)/100;
-  int a=p.getAlpha();p.setStyle(Paint.Style.FILL);p.setColor(face.color(l.optString("color"),-1));p.setAlpha(a);
-  Path q=new Path();
-  switch(l.optString("icon","heart")){
-   case "bolt":q.moveTo(10,-50);q.lineTo(-30,8);q.lineTo(-4,8);q.lineTo(-10,50);q.lineTo(30,-10);q.lineTo(4,-10);q.close();break;
-   case "dot":q.addCircle(0,0,40,Path.Direction.CW);break;
-   case "star":for(int i=0;i<10;i++){double t=Math.toRadians(-90+36*i);float r=i%2==0?48:20;if(i==0)q.moveTo((float)(r*Math.cos(t)),(float)(r*Math.sin(t)));else q.lineTo((float)(r*Math.cos(t)),(float)(r*Math.sin(t)));}q.close();break;
-   default:q.moveTo(0,42);q.cubicTo(-70,-6,-48,-46,-22,-40);q.cubicTo(-8,-38,0,-26,0,-20);q.cubicTo(0,-26,8,-38,22,-40);q.cubicTo(48,-46,70,-6,0,42);q.close();
+ /** Point on a rounded rectangle inside the screen edge, seen from the middle: {x, y, dx, dy}. */
+ private static double[] edge(double deg,double inset,double r){
+  double t=Math.toRadians(deg-90),dx=Math.cos(t),dy=Math.sin(t),w=186-inset,h=215-inset,lo=0,hi=400;
+  for(int i=0;i<24;i++){
+   double m=(lo+hi)/2,x=Math.abs(dx*m),y=Math.abs(dy*m);
+   if(x<=w&&y<=h&&Math.hypot(Math.max(x-(w-r),0),Math.max(y-(h-r),0))<=r)lo=m;else hi=m;
   }
-  c.save();c.translate(x,y);c.scale(k,k);c.drawPath(q,p);c.restore();
+  return new double[]{186+dx*lo,215+dy*lo,dx,dy};
  }
- private void arc(Canvas c,JSONObject l){
-  float x=(float)l.optDouble("x"),y=(float)l.optDouble("y"),r=(float)l.optDouble("size",60),w=(float)l.optDouble("thickness",10);
-  Integer v=l.isNull("bind")?null:number(l.optString("bind"));
-  float f=v==null?0:(float)Math.max(0,Math.min(1,v/l.optDouble("max",100)));
-  int a=p.getAlpha();RectF box=new RectF(x-r,y-r,x+r,y+r);
-  p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(w);
-  p.setColor(face.color(l.optString("color"),0xff3a3a3c));p.setAlpha(a);c.drawArc(box,0,360,false,p);
-  if(f>0){p.setColor(face.color(l.optString("activeColor"),-1));p.setAlpha(a);c.drawArc(box,-90,360*f,false,p);}
+ private static double[] spot(JSONObject l,double deg){
+  if(l.optBoolean("screen"))return edge(deg,l.optDouble("inset",12),l.optDouble("radius",60));
+  double t=Math.toRadians(deg-90),r=l.optDouble("size"),dx=Math.cos(t),dy=Math.sin(t);
+  return new double[]{l.optDouble("x",186)+r*dx,l.optDouble("y",215)+r*dy,dx,dy};
+ }
+ private static double[] angles(JSONObject l,int n,boolean dial){
+  double a=l.optDouble("from",0),b=l.optDouble("to",360);boolean full=b-a>=360;
+  double[] o=new double[full||!dial?n:n+1];
+  for(int i=0;i<o.length;i++)o[i]=a+(b-a)*i/(full||dial?n:Math.max(1,n-1));
+  return o;
+ }
+ private void dial(Canvas c,JSONObject l,int alpha){
+  int n=l.optInt("count",60),major=l.optInt("majorEvery",5),skip=l.optInt("skip",0),hot=l.optInt("hotFrom",Integer.MAX_VALUE);
+  int main=color(l,"color",-1),on=color(l,"activeColor",main),big=color(l,"majorColor",main),warm=color(l,"hotColor",main);
+  float f=level(l),wide=num(l,"thickness",4),thick=num(l,"majorThickness",wide),dot=num(l,"dot",0);
+  double[] at=angles(l,n,true);p.setStrokeCap(Paint.Cap.BUTT);
+  for(int i=0;i<at.length;i++){
+   if(skip>0&&i%skip==0)continue;
+   boolean m=major>0&&i%major==0;double[] s=spot(l,at[i]);double L=m?l.optDouble("majorLength",20):l.optDouble("length",12);
+   ink(f>=0&&i<=f*n?on:i>=hot?warm:m?big:main,alpha);
+   if(dot>0){p.setStyle(Paint.Style.FILL);c.drawCircle((float)s[0],(float)s[1],dot,p);continue;}
+   p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(m?thick:wide);
+   c.drawLine((float)s[0],(float)s[1],(float)(s[0]-s[2]*L),(float)(s[1]-s[3]*L),p);
+  }
+ }
+ private void numerals(Canvas c,JSONObject l,int alpha){
+  JSONArray t=l.optJSONArray("labels");if(t==null)return;
+  float size=num(l,"textSize",28);int hot=l.optInt("hotFrom",Integer.MAX_VALUE),main=color(l,"color",-1),warm=color(l,"hotColor",main);
+  p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(face.font(l.optString("font","label")));p.setTextSize(size);
+  double[] at=angles(l,t.length(),false);
+  for(int i=0;i<at.length;i++){
+   if(t.optString(i).isEmpty())continue;
+   double[] s=spot(l,at[i]);ink(i>=hot?warm:main,alpha);c.drawText(t.optString(i),(float)s[0],(float)s[1]+size*.36f,p);
+  }
+ }
+ private void hands(Canvas c,JSONObject l,int alpha){
+  float x=num(l,"x",186),y=num(l,"y",215),k=num(l,"size",160)/100;
+  int main=color(l,"color",-1),back=face.color("$bg",Color.BLACK),minute=color(l,"minuteColor",main),insert=color(l,"insertColor",back),second=color(l,"secondColor",main);
+  int h=cal.get(Calendar.HOUR),m=cal.get(Calendar.MINUTE),s=cal.get(Calendar.SECOND);
+  float[] at={h*30+m*.5f,m*6+s*.1f,s*6,0};
+  String[] spec=Shapes.HANDS.get(l.optString("style","bar"));if(spec==null)spec=Shapes.HANDS.get("bar");
+  p.setStyle(Paint.Style.FILL);
+  for(int i=0;i<4;i++){
+   if(i==2&&(ambient||!l.optBoolean("showSecond",true)))continue;
+   c.save();c.translate(x,y);c.rotate(at[i]);c.scale(k,k);
+   for(String item:spec[i].split(";")){
+    String[] v=item.split(" ");char q=v[v.length-1].charAt(0);
+    if(q=='k'){p.setShader(null);p.setColor(ambient?Color.BLACK:back);p.setAlpha(alpha);}
+    else if(q=='i'&&ambient){p.setShader(null);p.setColor(Color.BLACK);p.setAlpha(255);}
+    else ink(q=='n'?minute:q=='i'?insert:q=='s'?second:main,alpha);
+    if(v[0].equals("p"))c.drawPath(Shapes.path(item.substring(2,item.length()-2)),p);
+    else if(v[0].equals("c"))c.drawCircle(0,0,Float.parseFloat(v[1]),p);
+    else{float a=Float.parseFloat(v[1]),b=Float.parseFloat(v[2]),r=Float.parseFloat(v[5]);c.drawRoundRect(a,b,a+Float.parseFloat(v[3]),b+Float.parseFloat(v[4]),r,r,p);}
+   }
+   c.restore();
+  }
+ }
+ private void pointer(Canvas c,JSONObject l,int alpha){
+  float f=level(l);if(f<0)return;
+  double from=l.optDouble("from",0),t=Math.toRadians(from+(l.optDouble("to",360)-from)*f-90);
+  float x=num(l,"x",186),y=num(l,"y",215),r=num(l,"size",150),in=num(l,"inner",0),dot=num(l,"dot",0),ax=(float)Math.cos(t),ay=(float)Math.sin(t);
+  ink(color(l,"color",-1),alpha);
+  if(dot>0){
+   p.setStyle(Paint.Style.FILL);c.drawCircle(x+r*ax,y+r*ay,dot,p);
+   if(l.optString("format").isEmpty())return;
+   float z=num(l,"textSize",32);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(face.font(l.optString("font","label")));p.setTextSize(z);
+   p.setColor(color(l,"textColor",-1));p.setAlpha(alpha);c.drawText(time(l.optString("format"),false),x+r*ax,y+r*ay+z*.36f,p);return;
+  }
+  p.setStyle(Paint.Style.STROKE);p.setStrokeCap(l.optString("cap").equals("round")?Paint.Cap.ROUND:Paint.Cap.BUTT);p.setStrokeWidth(num(l,"thickness",6));
+  c.drawLine(x+in*ax,y+in*ay,x+r*ax,y+r*ay,p);
+ }
+ private void icon(Canvas c,JSONObject l,int alpha){
+  float k=num(l,"size",40)/100;String d=Shapes.ICONS.get(l.optString("icon","heart"));
+  p.setStyle(Paint.Style.FILL);ink(color(l,"color",-1),alpha);
+  c.save();c.translate(num(l,"x",0),num(l,"y",0));c.scale(k,k);c.drawPath(Shapes.path(d==null?Shapes.ICONS.get("heart"):d),p);c.restore();
+ }
+ private void arc(Canvas c,JSONObject l,int alpha){
+  float x=num(l,"x",0),y=num(l,"y",0),r=num(l,"size",60),from=num(l,"from",0),sweep=num(l,"to",360)-from;
+  boolean bound=!l.isNull("bind")&&!l.optString("bind").isEmpty();float f=bound?Math.max(0,level(l)):0;
+  RectF box=new RectF(x-r,y-r,x+r,y+r);
+  p.setStyle(Paint.Style.STROKE);p.setStrokeCap(l.optString("cap").equals("butt")?Paint.Cap.BUTT:Paint.Cap.ROUND);p.setStrokeWidth(num(l,"thickness",10));
+  if(!l.optString("color").equals("none")){
+   int off=color(l,"color",0xff3a3a3c);
+   if(bound)ink(off,alpha);else ink(l,alpha,x-r,y-r,2*r,2*r,off);
+   c.drawArc(box,from-90,sweep,false,p);
+  }
+  if(f>0){ink(l,alpha,x-r,y-r,2*r,2*r,color(l,"activeColor",-1));c.drawArc(box,from-90,sweep*f,false,p);}
+  p.setShader(null);
+ }
+ private void bar(Canvas c,JSONObject l,int alpha){
+  int n=Math.max(1,l.optInt("count",1)),off=color(l,"color",0xff3a3a3c),on=color(l,"activeColor",-1);
+  float f=Math.max(0,level(l)),x=num(l,"x",0),y=num(l,"y",0),w=num(l,"w",80),h=num(l,"h",20),gap=num(l,"gap",4),one=(w-gap*(n-1))/n,r=Math.min(num(l,"radius",4),Math.min(one/2,h/2));
+  p.setStyle(Paint.Style.FILL);
+  for(int i=0;i<n;i++){float a=x+i*(one+gap);ink(n>1&&i<Math.round(f*n)?on:off,alpha);c.drawRoundRect(a,y,a+one,y+h,r,r,p);}
+  if(n==1&&f>0){ink(on,alpha);c.drawRoundRect(x,y,x+Math.max(2*r,w*f),y+h,r,r,p);}
+ }
+ private void shape(Canvas c,JSONObject l,int alpha){
+  String kind=l.optString("shape","rect");boolean path=kind.equals("path");
+  float w=num(l,"w",80),h=num(l,"h",80),vw=path?num(l,"vw",w):w,vh=path?num(l,"vh",h):h,s=num(l,"stroke",0),r=Math.min(num(l,"radius",0),Math.min(w/2,h/2));
+  p.setStyle(s>0?Paint.Style.STROKE:Paint.Style.FILL);p.setStrokeWidth(s);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+  ink(l,alpha,0,0,vw,vh,color(l,"color",-1));
+  c.save();c.translate(num(l,"x",0),num(l,"y",0));c.scale(w/vw,h/vh);
+  if(path)c.drawPath(Shapes.path(l.optString("d")),p);
+  else if(kind.equals("ellipse"))c.drawOval(0,0,w,h,p);
+  else c.drawRoundRect(0,0,w,h,r,r,p);
+  c.restore();p.setShader(null);p.setStrokeJoin(Paint.Join.MITER);
  }
  protected void onDraw(Canvas c){
   long now=System.currentTimeMillis();cal.setTimeZone(TimeZone.getDefault());cal.setTimeInMillis(now);
@@ -181,19 +299,23 @@ final class Dial extends View {
   for(int i=0;i<face.layers.length();i++){
    JSONObject l=face.layers.optJSONObject(i);if(l==null||l.optBoolean("hidden"))continue;
    String t=l.optString("type");
-   if(ambient&&!(t.equals("hands")||t.equals("text")&&l.optString("bind").equals("time.now")))continue;
+   String bind=l.isNull("bind")?"":l.optString("bind");
+   if(ambient&&!(t.equals("hands")||t.equals("text")&&bind.equals("time.now")||t.equals("pointer")&&(bind.equals("time.hour")||bind.equals("time.minute"))))continue;
    float[] e=effect(l,now),o=center(l);
    c.save();c.scale(e[0],e[0],o[0],o[1]);c.rotate(e[2],o[0],o[1]);
-   p.setAlpha(Math.round(255*(ambient?.6f:e[1])));
+   if(l.has("rotate"))c.rotate(num(l,"rotate",0),o[0],o[1]);
+   int alpha=Math.round(255*(ambient?.6f:e[1]*num(l,"opacity",1)));p.setShader(null);p.setAlpha(alpha);
    switch(t){
-    case "text":
-     text(c,value(l),l,(float)l.optDouble("y"),(float)l.optDouble("size",30),face.color(l.optString("color"),-1));
-     if(!l.optString("caption").isEmpty()&&!ambient)text(c,l.optString("caption"),l,(float)l.optDouble("y")+32,20,face.color("$muted",0xff9a9aa0));
-     break;
+    case "text":text(c,l,alpha);break;
     case "tickRing":ring(c,l);break;
-    case "hands":hands(c,l);break;
-    case "icon":icon(c,l);break;
-    case "arc":arc(c,l);break;
+    case "dial":dial(c,l,alpha);break;
+    case "numerals":numerals(c,l,alpha);break;
+    case "hands":hands(c,l,alpha);break;
+    case "pointer":pointer(c,l,alpha);break;
+    case "icon":icon(c,l,alpha);break;
+    case "arc":arc(c,l,alpha);break;
+    case "bar":bar(c,l,alpha);break;
+    case "shape":shape(c,l,alpha);break;
     case "image":{
      Bitmap b=face.image(l.optString("file"));float x=(float)l.optDouble("x"),y=(float)l.optDouble("y");
      if(b!=null)c.drawBitmap(b,null,new RectF(x,y,x+(float)l.optDouble("w"),y+(float)l.optDouble("h")),p);

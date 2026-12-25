@@ -20,3 +20,6 @@ TideLab/check-mode.py
 node_modules/
 dist/
 __pycache__/
+
+# 打包好的程序，里面写有本机路径
+*.exe

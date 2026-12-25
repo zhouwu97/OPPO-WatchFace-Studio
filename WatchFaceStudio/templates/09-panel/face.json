@@ -1,0 +1,339 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "面板",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "运动",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#000000",
+  "accent": "#46D7A0",
+  "accent2": "#FF4B5C",
+  "accent3": "#5B9DFF",
+  "text": "#FFFFFF",
+  "muted": "#9EA1A8",
+  "line": "#2A2F36",
+  "warm": "#FFB020"
+ },
+ "fonts": {
+  "sairax": "fonts/SairaExtraCondensed-Bold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "时间底板",
+   "type": "shape",
+   "x": 14,
+   "y": 14,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "override",
+    "y": 128
+   },
+   "shape": "rect",
+   "w": 344,
+   "h": 174,
+   "radius": 54
+  },
+  {
+   "id": "l2",
+   "name": "时间",
+   "type": "text",
+   "x": 40,
+   "y": 142,
+   "size": 118,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "override",
+    "x": 186,
+    "y": 256,
+    "align": "center"
+   },
+   "font": "sairax",
+   "align": "left",
+   "bind": "time.now",
+   "format": "HH:mm"
+  },
+  {
+   "id": "l3",
+   "name": "星期",
+   "type": "text",
+   "x": 330,
+   "y": 76,
+   "size": 25,
+   "color": "$warm",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "right",
+   "bind": "time.now",
+   "format": "EEE"
+  },
+  {
+   "id": "l4",
+   "name": "日期",
+   "type": "text",
+   "x": 330,
+   "y": 142,
+   "size": 60,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "sairax",
+   "align": "right",
+   "bind": "time.now",
+   "format": "d"
+  },
+  {
+   "id": "l5",
+   "name": "心率底板",
+   "type": "shape",
+   "x": 14,
+   "y": 200,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "rect",
+   "w": 166,
+   "h": 100,
+   "radius": 28
+  },
+  {
+   "id": "l6",
+   "name": "心率字样",
+   "type": "text",
+   "x": 36,
+   "y": 232,
+   "size": 18,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "label",
+   "align": "left",
+   "text": "心率"
+  },
+  {
+   "id": "l7",
+   "name": "心率",
+   "type": "text",
+   "x": 36,
+   "y": 284,
+   "size": 48,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "sairax",
+   "align": "left",
+   "bind": "heart.last",
+   "format": "{value}",
+   "empty": "--",
+   "tap": {
+    "open": "heartRate",
+    "area": [
+     14,
+     200,
+     166,
+     100
+    ]
+   }
+  },
+  {
+   "id": "l8",
+   "name": "心跳线",
+   "type": "shape",
+   "x": 100,
+   "y": 242,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "path",
+   "d": "M0 20L12 20L19 0L31 40L40 14L46 20L64 20",
+   "vw": 64,
+   "vh": 40,
+   "w": 64,
+   "h": 40,
+   "stroke": 4
+  },
+  {
+   "id": "l9",
+   "name": "步数底板",
+   "type": "shape",
+   "x": 192,
+   "y": 200,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "rect",
+   "w": 166,
+   "h": 216,
+   "radius": 28
+  },
+  {
+   "id": "l10",
+   "name": "步数环",
+   "type": "arc",
+   "x": 275,
+   "y": 288,
+   "size": 56,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "thickness": 14,
+   "bind": "activity.steps",
+   "max": 8000,
+   "activeColor": "$accent"
+  },
+  {
+   "id": "l11",
+   "name": "步数",
+   "type": "text",
+   "x": 275,
+   "y": 302,
+   "size": 42,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "sairax",
+   "align": "center",
+   "bind": "activity.steps",
+   "format": "{value:k}",
+   "empty": "--",
+   "tap": {
+    "open": "dailyActivity",
+    "area": [
+     192,
+     260,
+     166,
+     200
+    ]
+   }
+  },
+  {
+   "id": "l12",
+   "name": "千步",
+   "type": "text",
+   "x": 275,
+   "y": 388,
+   "size": 20,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "label",
+   "align": "center",
+   "text": "千步"
+  },
+  {
+   "id": "l13",
+   "name": "电量底板",
+   "type": "shape",
+   "x": 14,
+   "y": 312,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "rect",
+   "w": 166,
+   "h": 104,
+   "radius": 28
+  },
+  {
+   "id": "l14",
+   "name": "电量字样",
+   "type": "text",
+   "x": 48,
+   "y": 346,
+   "size": 18,
+   "color": "$accent3",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "font": "label",
+   "align": "left",
+   "text": "电量"
+  },
+  {
+   "id": "l15",
+   "name": "电量",
+   "type": "text",
+   "x": 48,
+   "y": 394,
+   "size": 46,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "sairax",
+   "align": "left",
+   "bind": "battery.percent",
+   "format": "{value}",
+   "empty": "--"
+  },
+  {
+   "id": "l16",
+   "name": "电量格",
+   "type": "bar",
+   "x": 108,
+   "y": 361,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "w": 52,
+   "h": 32,
+   "count": 5,
+   "gap": 4,
+   "radius": 3,
+   "bind": "battery.percent",
+   "max": 100,
+   "activeColor": "$accent3"
+  }
+ ]
+}

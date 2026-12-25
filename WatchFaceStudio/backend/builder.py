@@ -4,8 +4,19 @@ from xml.sax.saxutils import quoteattr
 from PIL import Image
 import lowpower
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-HOME = ROOT.parent
+FROZEN = getattr(sys, 'frozen', False)  # True inside the packaged exe.
+
+
+def home():
+    """The folder that holds TideLab, Projects and Output. The exe may have been moved, so look around first."""
+    if not FROZEN: return pathlib.Path(__file__).resolve().parents[2]
+    here = pathlib.Path(sys.executable).resolve().parent
+    built = pathlib.Path((pathlib.Path(sys._MEIPASS) / 'home.txt').read_text('utf-8'))
+    return next((p for p in (here, *here.parents, built) if (p / 'TideLab').is_dir()), here)
+
+
+ROOT = pathlib.Path(sys._MEIPASS) if FROZEN else pathlib.Path(__file__).resolve().parents[1]
+HOME = home()
 TIDE = HOME / 'TideLab'
 WORK = HOME / 'Output' / '.build'
 SERVICE = 'studio.engine.FaceService'
@@ -33,6 +44,7 @@ def sdk():
 
 def engine():
     """Compile the drawing engine once; rebuild only when its source changes."""
+    if FROZEN: return ROOT / 'engine/classes.dex'
     tools, jar = sdk()
     src, stubs = sorted((ROOT / 'engine/src').rglob('*.java')), sorted((ROOT / 'engine/stubs').rglob('*.java'))
     mark = hashlib.sha256(b''.join(p.read_bytes() for p in src + stubs)).hexdigest()
@@ -59,7 +71,8 @@ def picture(data_url):
 
 
 def used_files(face):
-    files = [f for f in face.get('fonts', {}).values()]
+    need = {'label'} | {l.get('font') for l in face['layers']}
+    files = [f for k, f in face.get('fonts', {}).items() if k in need]
     bg = face.get('background', {})
     if bg.get('type') in ('image', 'video') and bg.get('file'): files.append(bg['file'])
     files += [l['file'] for l in face['layers'] if l.get('file')]

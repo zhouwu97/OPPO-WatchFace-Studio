@@ -1,5 +1,5 @@
 // Works out what low-power mode can show, and draws the pictures the MCU needs.
-import { HANDS, W, H, color, drawLayer, fontCss, measurer, type Assets } from './render';
+import { W, H, color, fontCss, handParts, handSize, handsOf, ink, measurer, placeLayer, type Assets } from './render';
 import type { Face, Layer, Sim } from './types';
 
 export type LowKind = 'static' | 'digits' | 'hands' | 'unsupported' | 'hidden';
@@ -13,8 +13,8 @@ export function resolveLow(l: Layer): Layer {
 export function lowKind(l: Layer): LowKind {
   if (l.hidden || l.low.mode === 'hide') return 'hidden';
   if (l.type === 'hands') return 'hands';
-  if (l.type === 'text') return !l.bind ? 'static' : l.bind === 'time.now' && PARTS[l.format ?? 'HH:mm'] ? 'digits' : 'unsupported';
-  if (l.type === 'arc') return 'unsupported';
+  if (l.type === 'text') return !l.bind ? 'static' : l.bind === 'time.now' && PARTS[l.format ?? 'HH:mm'] && !l.cn && !l.vertical && !l.rotate ? 'digits' : 'unsupported';
+  if (l.type === 'pointer' || (l.type === 'arc' || l.type === 'bar') && l.bind) return 'unsupported';
   return 'static';
 }
 export interface Widget { kind: 'digit' | 'hand'; source: string; x: number; y: number; images: number[]; rx?: number; ry?: number }
@@ -33,15 +33,15 @@ export function planLow(face: Face, a: Assets): LowPlan {
   if (pic) { bg.drawImage(pic, 0, 0, W, H); if (b.dim) { bg.fillStyle = `rgba(0,0,0,${b.dim})`; bg.fillRect(0, 0, W, H); } }
   for (const raw of face.layers) {
     const kind = lowKind(raw), l = resolveLow(raw);
-    if (kind === 'static') drawLayer(bg, face, { ...l, bind: null }, still, a);
+    if (kind === 'static') placeLayer(bg, face, { ...l, bind: null }, still, a);
     if (kind === 'digits') {
-      const css = fontCss(a, l.font, l.size), fill = color(face, l.color), key = css + fill; let g = shared.get(key);
+      const css = fontCss(a, l.font, l.size), fill = color(face, l.color), key = css + fill + (l.gradient ?? '') + l.gradientAngle + l.opacity; let g = shared.get(key);
       const m = measurer(); m.font = css; m.textAlign = 'left';
       if (!g) {
         const ms = [...'0123456789'].map(d => m.measureText(d));
         const cw = Math.ceil(Math.max(...ms.map(x => x.width))), up = Math.ceil(Math.max(...ms.map(x => x.actualBoundingBoxAscent))) + 1, h = up + Math.ceil(Math.max(0, ...ms.map(x => x.actualBoundingBoxDescent))) + 1;
         g = { first: images.length, cw, up, h }; shared.set(key, g);
-        for (const d of '0123456789') { const [k, c] = sheet(cw, h); c.font = css; c.fillStyle = fill; c.textAlign = 'center'; c.fillText(d, cw / 2, up); images.push(k); }
+        for (const d of '0123456789') { const [k, c] = sheet(cw, h); c.font = css; c.globalAlpha = l.opacity ?? 1; c.fillStyle = ink(c, face, l, 0, up - l.size * .72, cw, l.size * .72); c.textAlign = 'center'; c.fillText(d, cw / 2, up); images.push(k); }
       }
       const groups = PARTS[l.format ?? 'HH:mm'], colon = groups.length > 1 ? Math.ceil(m.measureText(':').width) : 0, total = groups.length * 2 * g.cw + colon;
       let x = Math.round(l.align === 'left' ? l.x : l.align === 'right' ? l.x - total : l.x - total / 2);
@@ -56,12 +56,10 @@ export function planLow(face: Face, a: Assets): LowPlan {
       });
     }
     if (kind === 'hands') {
-      const main = color(face, l.color), sec = color(face, l.secondColor, main), names = ['hour', 'minute', ...(l.showSecond === false ? [] : ['second'])] as ('hour' | 'minute' | 'second')[];
+      const spec = handsOf(l), k0 = l.size / 100, names = ['hour', 'minute', ...(l.showSecond === false ? [] : ['second'])];
       names.forEach((n, i) => {
-        const [len, tail, wide] = HANDS[n], last = i === names.length - 1, cap = l.size * .05, hw = Math.max(l.size * wide / 2, last ? cap : 0) + 1;
-        const up = Math.ceil(l.size * len) + 1, down = Math.ceil(l.size * tail) + 1, half = Math.ceil(hw), [k, c] = sheet(half * 2, up + down), w = l.size * wide;
-        c.fillStyle = n === 'second' ? sec : main; c.beginPath(); c.roundRect(half - w / 2, up - l.size * len, w, l.size * (len + tail), w / 2); c.fill();
-        if (last) { c.fillStyle = sec; c.beginPath(); c.arc(half, up, cap, 0, Math.PI * 2); c.fill(); }
+        const last = i === names.length - 1, own = spec[i] + (last ? ';' + spec[3] : ''), z = handSize(own), half = Math.ceil(z.half * k0) + 1, up = Math.ceil(z.up * k0) + 1, down = Math.ceil(z.down * k0) + 1, [k, c] = sheet(half * 2, up + down);
+        c.translate(half, up); c.scale(k0, k0); handParts(c, face, l, own);
         const x = Math.round(l.x) - half, y = Math.round(l.y) - up;
         if ((x < 0 || y < 0 || x + half * 2 > W || y + up + down > H) && !outside.includes(raw.name)) outside.push(raw.name);
         widgets.push({ kind: 'hand', source: n + 'Hand', x, y, rx: half, ry: up, images: [images.length] }); images.push(k);

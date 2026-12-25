@@ -1,0 +1,194 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "罗马",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "指针",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#0C211B",
+  "accent": "#DCBC84",
+  "accent2": "#A88F66",
+  "accent3": "#7FB69A",
+  "text": "#F1DCAE",
+  "muted": "#A88F66",
+  "line": "#DCBC84"
+ },
+ "fonts": {
+  "brush": "fonts/MaShanZheng-Regular.ttf",
+  "cinzel": "fonts/Cinzel-Medium.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "外框",
+   "type": "shape",
+   "x": 14,
+   "y": 14,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 344,
+   "h": 402,
+   "radius": 54,
+   "stroke": 2.5
+  },
+  {
+   "id": "l2",
+   "name": "内框",
+   "type": "shape",
+   "x": 22,
+   "y": 22,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 328,
+   "h": 386,
+   "radius": 46,
+   "stroke": 1
+  },
+  {
+   "id": "l3",
+   "name": "刻度",
+   "type": "dial",
+   "x": 186,
+   "y": 215,
+   "size": 150,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "screen": true,
+   "inset": 34,
+   "radius": 48,
+   "count": 12,
+   "majorEvery": 0,
+   "length": 34,
+   "thickness": 3,
+   "skip": 3
+  },
+  {
+   "id": "l4",
+   "name": "XII",
+   "type": "text",
+   "x": 186,
+   "y": 84,
+   "size": 46,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "cinzel",
+   "align": "center",
+   "text": "XII"
+  },
+  {
+   "id": "l5",
+   "name": "VI",
+   "type": "text",
+   "x": 186,
+   "y": 390,
+   "size": 46,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "cinzel",
+   "align": "center",
+   "text": "VI"
+  },
+  {
+   "id": "l6",
+   "name": "III",
+   "type": "text",
+   "x": 338,
+   "y": 231,
+   "size": 46,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "cinzel",
+   "align": "right",
+   "text": "III"
+  },
+  {
+   "id": "l7",
+   "name": "IX",
+   "type": "text",
+   "x": 34,
+   "y": 231,
+   "size": 46,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "cinzel",
+   "align": "left",
+   "text": "IX"
+  },
+  {
+   "id": "l8",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 306,
+   "size": 26,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "d",
+   "cn": true
+  },
+  {
+   "id": "l9",
+   "name": "指针",
+   "type": "hands",
+   "x": 186,
+   "y": 215,
+   "size": 160,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "style": "leaf",
+   "secondColor": "$accent",
+   "showSecond": false,
+   "bind": "time.hands"
+  }
+ ]
+}

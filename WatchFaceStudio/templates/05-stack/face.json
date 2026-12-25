@@ -1,0 +1,101 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "叠字",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "数字",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#000000",
+  "accent": "#FF4D6D",
+  "accent2": "#FF9A3C",
+  "accent3": "#B03BFF",
+  "text": "#F7F5F2",
+  "muted": "#B9B6B2",
+  "line": "#2A2A2C"
+ },
+ "fonts": {
+  "anton": "fonts/Anton-Regular.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "小时",
+   "type": "text",
+   "x": 172,
+   "y": 210,
+   "size": 232,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "override",
+    "size": 186,
+    "x": 186,
+    "y": 204
+   },
+   "font": "anton",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH"
+  },
+  {
+   "id": "l2",
+   "name": "分钟",
+   "type": "text",
+   "x": 172,
+   "y": 408,
+   "size": 232,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "override",
+    "size": 186,
+    "x": 186,
+    "y": 374
+   },
+   "font": "anton",
+   "align": "center",
+   "bind": "time.now",
+   "format": "mm",
+   "gradient": [
+    "$accent2",
+    "$accent",
+    "$accent3"
+   ],
+   "gradientAngle": 12
+  },
+  {
+   "id": "l3",
+   "name": "日期",
+   "type": "text",
+   "x": 338,
+   "y": 222,
+   "size": 21,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "M月d日 EEE",
+   "rotate": 90
+  }
+ ]
+}

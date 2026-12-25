@@ -1,0 +1,35 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "新表盘",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#000000",
+  "accent": "#FF7A1A",
+  "accent2": "#46D7A0",
+  "accent3": "#5B9DFF",
+  "text": "#FFFFFF",
+  "muted": "#9EA1A8",
+  "line": "#34373D"
+ },
+ "fonts": {
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": []
+}

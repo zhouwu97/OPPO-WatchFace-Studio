@@ -1,0 +1,168 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "暮山",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "数字",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#512A52",
+  "bg": "#1B2350",
+  "accent": "#F0795A",
+  "accent2": "#7D3F78",
+  "accent3": "#FFC078",
+  "text": "#FFFFFF",
+  "muted": "#FBE6DC",
+  "line": "#27183A",
+  "sun": "#FFE3AD"
+ },
+ "fonts": {
+  "outfit": "fonts/Outfit-Light.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "天空",
+   "type": "shape",
+   "x": 0,
+   "y": 0,
+   "size": 0,
+   "color": "$bg",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "rect",
+   "w": 372,
+   "h": 430,
+   "radius": 0,
+   "gradient": [
+    "$bg",
+    "$accent2",
+    "$accent",
+    "$accent3"
+   ]
+  },
+  {
+   "id": "l2",
+   "name": "太阳",
+   "type": "shape",
+   "x": 218,
+   "y": 218,
+   "size": 0,
+   "color": "$sun",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "ellipse",
+   "w": 88,
+   "h": 88
+  },
+  {
+   "id": "l3",
+   "name": "远山",
+   "type": "shape",
+   "x": 0,
+   "y": 262,
+   "size": 0,
+   "color": "$accent2",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 50C60 6 96 0 140 30C184 60 220 68 262 38C303 8 340 0 372 18L372 168L0 168Z",
+   "vw": 372,
+   "vh": 168,
+   "w": 372,
+   "h": 168
+  },
+  {
+   "id": "l4",
+   "name": "中山",
+   "type": "shape",
+   "x": 0,
+   "y": 316,
+   "size": 0,
+   "color": "$card",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 36C48 6 104 2 152 24C200 46 256 56 300 28C335 6 350 8 372 14L372 114L0 114Z",
+   "vw": 372,
+   "vh": 114,
+   "w": 372,
+   "h": 114
+  },
+  {
+   "id": "l5",
+   "name": "近山",
+   "type": "shape",
+   "x": 0,
+   "y": 368,
+   "size": 0,
+   "color": "$line",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "shape": "path",
+   "d": "M0 28C70 -2 130 4 190 20C250 36 310 34 372 4L372 62L0 62Z",
+   "vw": 372,
+   "vh": 62,
+   "w": 372,
+   "h": 62
+  },
+  {
+   "id": "l6",
+   "name": "时间",
+   "type": "text",
+   "x": 186,
+   "y": 158,
+   "size": 112,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "outfit",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  },
+  {
+   "id": "l7",
+   "name": "日期",
+   "type": "text",
+   "x": 186,
+   "y": 196,
+   "size": 24,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "label",
+   "align": "center",
+   "bind": "time.now",
+   "format": "M月d日 EEE"
+  }
+ ]
+}

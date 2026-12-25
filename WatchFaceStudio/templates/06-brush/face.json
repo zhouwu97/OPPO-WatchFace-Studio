@@ -1,0 +1,150 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "墨时",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "tag": "中文",
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "card": "#17191C",
+  "bg": "#100E0C",
+  "accent": "#B7281F",
+  "accent2": "#D9A441",
+  "accent3": "#6F8F7A",
+  "text": "#F2E9D8",
+  "muted": "#A3988A",
+  "line": "#3A342C"
+ },
+ "fonts": {
+  "brush": "fonts/MaShanZheng-Regular.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "l1",
+   "name": "时",
+   "type": "text",
+   "x": 258,
+   "y": 34,
+   "size": 84,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "ah点",
+   "cn": true,
+   "vertical": true,
+   "h": 360
+  },
+  {
+   "id": "l2",
+   "name": "分",
+   "type": "text",
+   "x": 152,
+   "y": 78,
+   "size": 84,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "mm分",
+   "cn": true,
+   "vertical": true,
+   "h": 316
+  },
+  {
+   "id": "l3",
+   "name": "日期",
+   "type": "text",
+   "x": 74,
+   "y": 66,
+   "size": 28,
+   "color": "$muted",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "M月d日",
+   "cn": true,
+   "vertical": true,
+   "h": 244
+  },
+  {
+   "id": "l4",
+   "name": "印章",
+   "type": "shape",
+   "x": 52,
+   "y": 324,
+   "size": 0,
+   "color": "$accent",
+   "effect": "none",
+   "low": {
+    "mode": "hide"
+   },
+   "shape": "rect",
+   "w": 44,
+   "h": 66,
+   "radius": 6
+  },
+  {
+   "id": "l5",
+   "name": "星期",
+   "type": "text",
+   "x": 74,
+   "y": 329,
+   "size": 27,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "same"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "EEE",
+   "vertical": true,
+   "h": 60
+  },
+  {
+   "id": "l6",
+   "name": "轻智能时间",
+   "type": "text",
+   "x": 186,
+   "y": 250,
+   "size": 120,
+   "color": "$text",
+   "effect": "none",
+   "low": {
+    "mode": "only"
+   },
+   "font": "brush",
+   "align": "center",
+   "bind": "time.now",
+   "format": "HH:mm"
+  }
+ ]
+}

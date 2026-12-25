@@ -9,7 +9,7 @@ public class PreviewActivity extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);
   try{
-   FaceData f=new FaceData(this);dial=new Dial(this,f);FrameLayout box=new FrameLayout(this);
+   FaceData f=new FaceData(this);dial=new Dial(this,f);dial.ambient=getIntent().getBooleanExtra("ambient",false);FrameLayout box=new FrameLayout(this);
    if(f.hasVideo()){video=new VideoLayer(this,f.background().optString("file"),f.background().optBoolean("loop"));dial.videoBehind=true;box.addView(video);}
    box.addView(dial);setContentView(box);
    dial.setOnTouchListener((v,e)->{if(e.getActionMasked()==1)dial.tap(e.getX(),e.getY());return true;});
