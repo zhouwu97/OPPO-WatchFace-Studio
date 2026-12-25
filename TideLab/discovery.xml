@@ -1,0 +1,4 @@
+<service android:name=".Discovery" android:exported="false" android:label="Tide Lab">
+<meta-data android:name="heytap.wearable.watchface.PREVIEW" android:resource="@drawable/tide"/>
+<intent-filter><action android:name="heytap.wearable.intent.action.watchface.WATCH_FACE_SERVICE"/><category android:name="heytap.wearable.intent.category.WATCH_FACE"/></intent-filter>
+</service>

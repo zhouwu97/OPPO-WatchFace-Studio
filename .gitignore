@@ -1,0 +1,22 @@
+# 厂商文件：手表运行库、官方表盘、系统字体，没有授权，不能公开
+*.apk
+*.idsig
+*.dex
+*.zip
+TideLab/build/
+TideLab/archive/
+WatchFaceStudio/library/preview-only/
+
+# 签名密钥
+*.jks
+*.keystore
+
+# 含本机手表序列号，处理后再公开
+TideLab/check-mode.py
+
+# 个人表盘和生成物
+/Projects/
+/Output/
+node_modules/
+dist/
+__pycache__/

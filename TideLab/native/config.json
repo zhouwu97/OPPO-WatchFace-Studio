@@ -1,0 +1,17 @@
+{
+  "mGlobal": {
+    "mWatchFaceName": "tide_name",
+    "mWatchFacePreview": "tide"
+  },
+  "mStyles": [
+    {
+      "mIndex": 0,
+      "mStyleName": "tide",
+      "mFromSdcard": false,
+      "mPreviewResName": "tide",
+      "mEditBackground": "tide",
+      "mColor": "#FF000000",
+      "mComplicationConfigs": []
+    }
+  ]
+}

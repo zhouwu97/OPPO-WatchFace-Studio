@@ -1,0 +1,6 @@
+build/
+archive/
+*.apk
+*.idsig
+*.jks
+*.zip

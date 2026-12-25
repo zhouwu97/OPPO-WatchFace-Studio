@@ -1,0 +1,176 @@
+{
+ "schemaVersion": 1,
+ "id": "",
+ "name": "橙刻",
+ "author": "",
+ "package": "",
+ "model": "OW20W2",
+ "build": 0,
+ "canvas": {
+  "width": 372,
+  "height": 430,
+  "cornerRadius": 68,
+  "safeInset": 20
+ },
+ "theme": {
+  "bg": "#000000",
+  "accent": "#FF7A1A",
+  "text": "#F4F4F2",
+  "muted": "#9A9AA0",
+  "line": "#3A3A3C"
+ },
+ "fonts": {
+  "digits": "fonts/RobotoCondensed-Bold.ttf",
+  "label": "fonts/Roboto-Medium.ttf"
+ },
+ "background": {
+  "type": "color",
+  "color": "$bg",
+  "dim": 0
+ },
+ "layers": [
+  {
+   "id": "ring",
+   "name": "秒刻度环",
+   "type": "tickRing",
+   "inset": 10,
+   "radius": 58,
+   "count": 60,
+   "length": 12,
+   "majorEvery": 5,
+   "majorLength": 20,
+   "thickness": 4,
+   "color": "$line",
+   "activeColor": "$accent",
+   "bind": "time.second",
+   "low": {
+    "mode": "override",
+    "bind": null
+   },
+   "effect": "none"
+  },
+  {
+   "id": "battery",
+   "name": "电量",
+   "type": "text",
+   "x": 54,
+   "y": 88,
+   "align": "left",
+   "font": "label",
+   "size": 26,
+   "color": "$accent",
+   "bind": "battery.percent",
+   "format": "{value}%",
+   "empty": "--%",
+   "low": {
+    "mode": "hide"
+   },
+   "effect": "none"
+  },
+  {
+   "id": "date",
+   "name": "日期",
+   "type": "text",
+   "x": 318,
+   "y": 88,
+   "align": "right",
+   "font": "label",
+   "size": 26,
+   "color": "$text",
+   "bind": "time.now",
+   "format": "M月d日 EEE",
+   "low": {
+    "mode": "same"
+   },
+   "effect": "none"
+  },
+  {
+   "id": "time",
+   "name": "时间",
+   "type": "text",
+   "x": 186,
+   "y": 252,
+   "align": "center",
+   "font": "digits",
+   "size": 126,
+   "color": "$accent",
+   "bind": "time.now",
+   "format": "HH:mm",
+   "low": {
+    "mode": "same"
+   },
+   "effect": "none"
+  },
+  {
+   "id": "beat",
+   "name": "跳动的心",
+   "type": "icon",
+   "icon": "heart",
+   "x": 74,
+   "y": 312,
+   "size": 22,
+   "color": "$accent",
+   "effect": "beat",
+   "effectLoop": false,
+   "low": {
+    "mode": "hide"
+   }
+  },
+  {
+   "id": "heart",
+   "name": "心率",
+   "type": "text",
+   "x": 122,
+   "y": 326,
+   "align": "center",
+   "font": "digits",
+   "size": 44,
+   "color": "$text",
+   "bind": "heart.last",
+   "format": "{value}",
+   "empty": "--",
+   "caption": "心率",
+   "tap": {
+    "open": "heartRate",
+    "area": [
+     62,
+     280,
+     112,
+     88
+    ]
+   },
+   "low": {
+    "mode": "hide"
+   },
+   "effect": "none"
+  },
+  {
+   "id": "steps",
+   "name": "步数",
+   "type": "text",
+   "x": 254,
+   "y": 326,
+   "align": "center",
+   "font": "digits",
+   "size": 44,
+   "color": "$text",
+   "bind": "activity.steps",
+   "format": "{value:,}",
+   "empty": "--",
+   "caption": "步数",
+   "tap": {
+    "open": "dailyActivity",
+    "area": [
+     198,
+     280,
+     112,
+     88
+    ]
+   },
+   "low": {
+    "mode": "same"
+   },
+   "effect": "none"
+  }
+ ]
+}
